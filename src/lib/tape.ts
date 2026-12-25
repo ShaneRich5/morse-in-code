@@ -22,13 +22,15 @@ const createTape = () => {
 
   const advance = () => {
     const now = performance.now();
-    const running = marks.length > 0 && marks[marks.length - 1].to === undefined;
+    const running =
+      marks.length > 0 && marks[marks.length - 1].to === undefined;
     const next = position + (now - last) / unit;
     position = running ? next : Math.min(next, Math.max(stopAt, position));
     last = now;
   };
 
   return {
+    isBlank: () => marks.length === 0,
     /** Prints the start of a mark. `dot` is the length of one dot in ms. */
     down(dot = unit) {
       advance();
@@ -44,12 +46,12 @@ const createTape = () => {
       stopAt = position + RUN_ON;
       changed();
     },
-    /** Prints a finished pattern at once, for the tape's resting state. */
+    /** Prints finished Morse at once, for the tape's resting state. */
     print(pattern: string) {
       marks = [];
       position = 0;
       for (const symbol of pattern) {
-        if (symbol === ' ') {
+        if (symbol === ' ' || symbol === '/') {
           position += 2;
           continue;
         }

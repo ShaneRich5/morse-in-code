@@ -1,6 +1,7 @@
 # Morse in Code
 
-Turns text into Morse code as you type.
+Type a sentence and watch it turn into Morse code, then play it. Paste Morse to
+turn it back into words.
 
 https://shanerich5.github.io/morse-in-code/
 

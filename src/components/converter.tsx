@@ -1,0 +1,216 @@
+'use client';
+
+import { useEffect, useId, useRef, useState } from 'react';
+import { MorseText } from '@/components/morse-text';
+import { Button } from '@/components/ui/button';
+import { usePlayer } from '@/hooks/use-player';
+import { useTypingDemo } from '@/hooks/use-typing-demo';
+import {
+  looksLikeMorse,
+  morseToText,
+  patternFor,
+  textToMorse,
+  toSendable,
+} from '@/lib/morse';
+import { cn, isTypingIn } from '@/lib/utils';
+
+const EXAMPLES = [
+  'Is anyone out there?',
+  'Meet me by the river at 8',
+  'Save me a slice of cake',
+  'You are my favorite person',
+];
+
+const LONGEST = 300;
+
+/** Whatever Morse can't say, once each. */
+const leftOut = (text: string) => [
+  ...new Set(
+    text
+      .normalize('NFD')
+      .replace(
+        /[\u0300-\u036f\u200d\ufe0f\s\u2018\u2019\u201c\u201d\u2013\u2014]/gu,
+        '',
+      )
+      // Matched, not split: an emoji is two halves that only show together.
+      .match(/./gu)
+      ?.filter((char) => !patternFor(char)),
+  ),
+];
+
+/** Type words and get Morse, or paste Morse and get words. */
+export const Converter = () => {
+  const [value, setValue] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [notice, setNotice] = useState('');
+  const { say, stop, playing, sounding } = usePlayer();
+  const field = useRef<HTMLTextAreaElement>(null);
+  const title = useId();
+
+  const { phrase, typed } = useTypingDemo(EXAMPLES, !value && !focused);
+  const showing = value || (focused ? phrase : typed);
+  const reversed = looksLikeMorse(value);
+  const words = reversed ? morseToText(value) : showing;
+  const skipped = value && !reversed ? leftOut(value) : [];
+
+  // Anyone who just starts typing means to type here.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key.length !== 1 || event.key === ' ') return;
+      if (isTypingIn(event.target)) return;
+      field.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  /** Acting on an example makes it yours, so it stays put. */
+  const current = () => {
+    if (value) return words;
+    setValue(phrase);
+    return phrase;
+  };
+
+  const playOrStop = () => {
+    if (playing) return stop();
+    setNotice('');
+    void say(current());
+  };
+
+  const copy = async () => {
+    const text = current();
+    const output = reversed ? text : textToMorse(text);
+    try {
+      await navigator.clipboard.writeText(output);
+      setNotice('Copied');
+    } catch {
+      setNotice(
+        'Your browser blocked copying. Try again after tapping the page.',
+      );
+    }
+  };
+
+  const change = (next: string) => {
+    stop();
+    setNotice('');
+    setValue(next);
+  };
+
+  const textSize =
+    showing.length <= 60
+      ? 'text-[clamp(2rem,4.2vw,3.5rem)]'
+      : showing.length <= 140
+        ? 'text-[clamp(1.5rem,2.8vw,2.25rem)]'
+        : 'text-xl md:text-2xl';
+
+  return (
+    <div className="grid flex-1 grid-rows-[auto_1fr] md:grid-cols-2 md:grid-rows-1">
+      <section className="field-yellow flex flex-col px-4 pb-5 pt-5 sm:px-6 md:px-10 md:pb-10 md:pt-12">
+        <h1 id={title} className="!text-xl md:!text-2xl">
+          Type a sentence, get Morse code
+        </h1>
+
+        {/* The field sits on top of an identical copy of its text. The copy
+            sets the height, and shows the examples while the field is empty. */}
+        <div
+          className={cn(
+            textSize,
+            'mt-3 grid cursor-text border-b-4 border-foreground pb-3 font-bold leading-[1.2] tracking-[-0.01em] md:mt-6 md:flex-1 md:content-start',
+          )}
+          onClick={() => field.current?.focus()}
+        >
+          <div
+            aria-hidden="true"
+            className={cn(
+              'col-start-1 row-start-1 min-h-[2.4em] whitespace-pre-wrap break-words',
+              value ? 'invisible' : focused && 'opacity-40',
+            )}
+          >
+            {showing}
+            {!value && !focused && (
+              <span className="relative">
+                <span className="absolute left-[0.05em] top-[0.1em] h-[1em] w-[0.07em] animate-caret bg-current" />
+              </span>
+            )}
+            {'\u200b'}
+          </div>
+          <textarea
+            ref={field}
+            aria-labelledby={title}
+            className="col-start-1 row-start-1 block h-full w-full resize-none overflow-hidden bg-transparent leading-[inherit] tracking-[inherit] caret-foreground focus-visible:outline-none"
+            rows={1}
+            maxLength={LONGEST}
+            value={value}
+            spellCheck={false}
+            enterKeyHint="go"
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(event) => change(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.shiftKey) return;
+              event.preventDefault();
+              if (value && !playing) playOrStop();
+            }}
+          />
+        </div>
+        <div className="mt-2 flex min-h-12 items-start justify-between gap-4">
+          <p className="mt-1 text-base leading-snug text-muted">
+            {skipped.length > 0
+              ? `Morse has no code for ${skipped.join(' ')}, so ${skipped.length > 1 ? 'they’re' : 'it’s'} left out.`
+              : reversed
+                ? 'Reading that as Morse. Leave a space between letters and a / between words.'
+                : 'Or paste some Morse to turn it back into words.'}
+          </p>
+          {value && (
+            <Button
+              variant="ghost"
+              className="-mr-5 -mt-1.5 min-h-11"
+              onClick={() => {
+                change('');
+                field.current?.focus();
+              }}
+            >
+              Clear
+            </Button>
+          )}
+        </div>
+      </section>
+
+      <section
+        aria-label={reversed ? 'In words' : 'In Morse code'}
+        className="field-blue flex flex-col px-4 py-6 sm:px-6 md:px-10 md:pb-10 md:pt-16"
+      >
+        <div className={cn('flex-1', !value && focused && 'opacity-50')}>
+          {reversed ? (
+            <p className={cn(textSize, 'break-words font-bold leading-[1.2]')}>
+              {words}
+            </p>
+          ) : (
+            <MorseText text={showing} sounding={sounding} />
+          )}
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Button
+            className="min-h-14 min-w-36 px-8 text-lg"
+            disabled={!playing && !!value && !toSendable(words).trim()}
+            onClick={playOrStop}
+          >
+            {playing ? 'Stop' : 'Play it'}
+          </Button>
+          <Button
+            variant="outline"
+            className="min-h-14 px-6 text-lg"
+            disabled={!!value && !words.trim()}
+            onClick={copy}
+          >
+            {reversed ? 'Copy words' : 'Copy Morse'}
+          </Button>
+          <p role="status" className="font-bold">
+            {notice}
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+};

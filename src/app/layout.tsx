@@ -1,15 +1,35 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import { Header } from '@/components/header';
 import './globals.css';
 
+const description =
+  'Type a sentence and watch it turn into Morse code, then play it.';
+
 export const metadata: Metadata = {
-  title: 'Morse in Code',
-  description: 'Turn text into Morse code as you type.',
+  metadataBase: new URL('https://shanerich5.github.io/morse-in-code/'),
+  title: {
+    default: 'Morse in Code: turn any sentence into Morse code',
+    template: '%s - Morse in Code',
+  },
+  description,
+  openGraph: { siteName: 'Morse in Code', description, type: 'website' },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#1a3fd4',
+  viewportFit: 'cover',
 };
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
   <html lang="en">
-    <body>{children}</body>
+    <body>
+      <div className="flex min-h-dvh flex-col">
+        <Header />
+        <main className="flex flex-1 flex-col">{children}</main>
+      </div>
+    </body>
   </html>
 );
 
