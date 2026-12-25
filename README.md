@@ -15,6 +15,24 @@ epilepsy. Progress is kept in your browser and goes nowhere else.
 
 https://shanerich5.github.io/morse-in-code/
 
+## Sending between phones
+
+**Signal** sends a message from one phone to another with nothing in between: no
+server, no accounts, no internet. It's best effort.
+
+| Sent as | Read by | Works on |
+| --- | --- | --- |
+| Sound | The other phone's microphone | Any modern phone or laptop |
+| Light | A person | Any screen |
+| Buzz | The other phone's motion sensor, touching | Sending: Chrome on Android. Feeling: Android and iPhone |
+
+No iPhone browser lets a page vibrate the phone, so iPhones can receive a buzz
+but not send one.
+
+Messages open with the real start signal (KA, `-.-.-`) and close with the real
+end signal (AR, `.-.-.`), so the listener can tell a message from noise. It reads
+Morse from anywhere else too, such as a recording.
+
 ## Working on it
 
 ```sh
@@ -24,6 +42,9 @@ npm test
 ```
 
 Then open http://localhost:3000/morse-in-code/.
+
+Microphones and motion sensors need https. `localhost` counts, but to try two
+phones, use the deployed site.
 
 ## How the engine works
 
