@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import { Header } from '@/components/header';
+import { Offline } from '@/components/offline';
 import { Tabs } from '@/components/tabs';
 import './globals.css';
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     template: '%s - Morse in Code',
   },
   description,
+  appleWebApp: { capable: true, title: 'Morse' },
   openGraph: { siteName: 'Morse in Code', description, type: 'website' },
 };
 
@@ -31,6 +33,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
         <main className="flex flex-1 flex-col">{children}</main>
         <Tabs className="field-blue sticky bottom-0 z-10 flex pb-[env(safe-area-inset-bottom)] md:hidden" />
       </div>
+      <Offline />
     </body>
   </html>
 );

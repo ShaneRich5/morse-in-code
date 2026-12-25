@@ -3,6 +3,7 @@
 import { useState, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { useCanBuzz } from '@/hooks/use-browser';
+import { useInstall } from '@/hooks/use-install';
 import { usePlayer } from '@/hooks/use-player';
 import { progress, settings } from '@/lib/store';
 
@@ -54,6 +55,7 @@ export const SettingsDialog = ({
   const { wpm, lessonWpm, pitch, buzz } = settings.use();
   const { say } = usePlayer();
   const canBuzz = useCanBuzz();
+  const install = useInstall();
   const [erasing, setErasing] = useState(false);
 
   return (
@@ -116,6 +118,11 @@ export const SettingsDialog = ({
         <Button variant="outline" onClick={() => say('Paris')}>
           Hear a sample
         </Button>
+        {install && (
+          <Button variant="outline" onClick={install}>
+            Install the app
+          </Button>
+        )}
       </div>
       <div className="mt-5 border-t-2 border-foreground/20 pt-3">
         {erasing ? (
