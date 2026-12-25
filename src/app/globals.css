@@ -1,66 +1,124 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* The palette is signal flag K, "I wish to communicate with you": half yellow,
+   half blue. Everything else on the page is white and dark blue ink. */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem
+    color-scheme: light;
+    --background: 255 255 255;
+    --foreground: 10 26 92;
+    --muted: 74 86 138;
+    --primary: 26 63 212;
+    --primary-foreground: 255 255 255;
+    --wrong: 196 26 48;
   }
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      color-scheme: dark;
+      --background: 9 16 56;
+      --foreground: 238 241 255;
+      --muted: 172 182 226;
+      --primary: 255 203 5;
+      --primary-foreground: 10 26 92;
+      --wrong: 255 138 148;
+    }
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --background: 9 16 56;
+    --foreground: 238 241 255;
+    --muted: 172 182 226;
+    --primary: 255 203 5;
+    --primary-foreground: 10 26 92;
+    --wrong: 255 138 148;
+  }
+
+  /* Colour fields: anything placed inside takes on readable colours. */
+  .field-yellow {
+    color-scheme: light;
+    --background: 255 203 5;
+    --foreground: 10 26 92;
+    --muted: 52 58 82;
+    --primary: 10 26 92;
+    --primary-foreground: 255 255 255;
+    --wrong: 158 12 32;
+  }
+
+  .field-blue {
+    color-scheme: dark;
+    --background: 26 63 212;
+    --foreground: 255 255 255;
+    --muted: 214 222 255;
+    --primary: 255 203 5;
+    --primary-foreground: 10 26 92;
+    --wrong: 255 196 200;
+  }
+
+  .field-yellow,
+  .field-blue {
+    @apply bg-background text-foreground;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-[17px] leading-relaxed text-foreground antialiased;
+  }
+
+  h1,
+  h2 {
+    @apply font-bold leading-[1.1] tracking-[-0.015em] text-balance;
+  }
+
+  h1 {
+    @apply text-[2rem] sm:text-[2.5rem];
+  }
+
+  h2 {
+    @apply text-[1.375rem];
+  }
+
+  :focus-visible {
+    outline: 3px solid rgb(var(--foreground));
+    outline-offset: 3px;
+  }
+
+  input[type='range'],
+  input[type='checkbox'] {
+    accent-color: rgb(var(--primary));
+  }
+
+  input[type='checkbox'] {
+    color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 }
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
+
+/* A key you hold: no text selection, callouts or scrolling under the thumb. */
+.straight-key {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
   }
 }
