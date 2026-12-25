@@ -157,7 +157,12 @@ export const Converter = () => {
             aria-hidden="true"
             className={cn(
               'col-start-1 row-start-1 min-h-[2.4em] whitespace-pre-wrap break-words',
-              value ? 'invisible' : focused && 'opacity-40',
+              value
+                ? 'invisible'
+                : cn(
+                    'transition-opacity duration-200',
+                    focused && 'opacity-40',
+                  ),
             )}
           >
             {showing}
@@ -229,13 +234,22 @@ export const Converter = () => {
         aria-label={reversed ? 'In words' : 'In Morse code'}
         className="field-blue flex flex-col px-4 py-6 sm:px-6 md:px-10 md:pb-10 md:pt-16"
       >
-        <div className={cn('flex-1', !value && focused && 'opacity-50')}>
+        <div
+          className={cn(
+            'flex-1 transition-opacity duration-200',
+            !value && focused && 'opacity-50',
+          )}
+        >
           {reversed ? (
             <p className={cn(textSize, 'break-words font-bold leading-[1.2]')}>
               {words}
             </p>
           ) : (
-            <MorseText text={showing} sounding={sounding} />
+            <MorseText
+              text={value || phrase}
+              shown={value || focused ? undefined : typed.length}
+              sounding={sounding}
+            />
           )}
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-3">

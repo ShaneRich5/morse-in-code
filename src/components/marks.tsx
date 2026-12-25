@@ -28,6 +28,7 @@ export const Marks = ({
       {pattern.split('').map((mark, i) => (
         <span
           key={i}
+          data-mark={mark}
           className={cn(
             'block shrink-0 bg-current transition-transform duration-75',
             active === i && 'scale-y-[1.7]',
