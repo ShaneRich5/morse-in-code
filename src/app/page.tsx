@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useState } from 'react';
@@ -11,7 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-const App = () => {
+const Home = () => {
   const [message, setMessage] = useState('');
   const morseCode = convertTextToMorseCode(message);
 
@@ -46,4 +48,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default Home;
