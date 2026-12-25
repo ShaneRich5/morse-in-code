@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import Link from 'next/link';
 import { SlidersHorizontal } from 'lucide-react';
 import { SettingsDialog } from '@/components/settings-dialog';
+import { Tabs } from '@/components/tabs';
 import { Tape } from '@/components/tape';
 
 export const Header = () => {
@@ -15,6 +16,7 @@ export const Header = () => {
           <Link href="/" className="mr-auto py-2 text-xl font-extrabold">
             Morse in Code
           </Link>
+          <Tabs className="hidden md:flex" />
           <button
             type="button"
             aria-label="Sound and speed"
