@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Undo2 } from 'lucide-react';
 import { MorseText } from '@/components/morse-text';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { usePlayer } from '@/hooks/use-player';
@@ -45,6 +46,8 @@ const leftOut = (text: string) => [
 export const Converter = () => {
   const [value, setValue] = useState(getSentence);
   const [focused, setFocused] = useState(false);
+  /** The sentence set aside: an example typed over, or your own words. */
+  const [spare, setSpare] = useState('');
   const [notice, setNotice] = useState('');
   const { say, stop, playing, sounding } = usePlayer();
   const field = useRef<HTMLTextAreaElement>(null);
@@ -55,6 +58,7 @@ export const Converter = () => {
   const reversed = looksLikeMorse(value);
   const words = reversed ? morseToText(value) : showing;
   const skipped = value && !reversed ? leftOut(value) : [];
+  const offer = value ? (spare === value ? '' : spare) : focused ? phrase : '';
 
   // Anyone who just starts typing means to type here.
   useEffect(() => {
@@ -67,6 +71,13 @@ export const Converter = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const help =
+    skipped.length > 0
+      ? `Morse has no code for ${skipped.join(' ')}, so ${skipped.length > 1 ? 'they’re' : 'it’s'} left out.`
+      : reversed
+        ? 'Reading that as Morse. Leave a space between letters and a / between words.'
+        : '';
 
   /** Acting on an example makes it yours, so it stays put. */
   const current = () => {
@@ -100,6 +111,15 @@ export const Converter = () => {
     setNotice('');
     keepSentence(next);
     setValue(next);
+    if (!next) setSpare('');
+    else if (!value) setSpare(phrase);
+  };
+
+  /** Swaps rather than replaces, so nothing you typed is lost. */
+  const takeOffer = () => {
+    change(offer);
+    setSpare(value);
+    field.current?.focus();
   };
 
   const textSize =
@@ -111,7 +131,15 @@ export const Converter = () => {
 
   return (
     <div className="grid flex-1 grid-rows-[auto_1fr] md:grid-cols-2 md:grid-rows-1">
-      <section className="field-yellow flex flex-col px-4 pb-5 pt-5 sm:px-6 md:px-10 md:pb-10 md:pt-12">
+      <section
+        className="field-yellow flex flex-col px-4 pb-5 pt-5 sm:px-6 md:px-10 md:pb-10 md:pt-12"
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => {
+          // Tabbing from the field to its own buttons isn't leaving.
+          if (event.currentTarget.contains(event.relatedTarget)) return;
+          setFocused(false);
+        }}
+      >
         <h1 id={title} className="!text-xl md:!text-2xl">
           Type a sentence, get Morse code
         </h1>
@@ -149,8 +177,6 @@ export const Converter = () => {
             value={value}
             spellCheck={false}
             enterKeyHint="go"
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
             onChange={(event) => change(event.target.value)}
             onKeyDown={(event) => {
               if (event.key !== 'Enter' || event.shiftKey) return;
@@ -160,17 +186,33 @@ export const Converter = () => {
           />
         </div>
         <div className="mt-2 flex min-h-12 items-start justify-between gap-4">
-          <p className="mt-1 text-base leading-snug text-muted">
-            {skipped.length > 0
-              ? `Morse has no code for ${skipped.join(' ')}, so ${skipped.length > 1 ? 'they’re' : 'it’s'} left out.`
-              : reversed
-                ? 'Reading that as Morse. Leave a space between letters and a / between words.'
-                : 'Or paste some Morse to turn it back into words.'}
-          </p>
+          {offer ? (
+            <button
+              type="button"
+              className="-mt-1.5 flex min-h-11 min-w-0 items-center gap-2 text-left text-base text-muted hover:text-foreground"
+              // Pressing it would otherwise take focus from the field, which
+              // restarts the examples and moves the button from under a finger.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={takeOffer}
+            >
+              {value && (
+                <Undo2 aria-hidden="true" size={18} className="shrink-0" />
+              )}
+              <span className="truncate underline decoration-1 underline-offset-4">
+                {value ? `Use “${offer}”` : 'Keep this sentence'}
+              </span>
+            </button>
+          ) : (
+            !help && (
+              <p className="mt-1 text-base leading-snug text-muted">
+                Or paste some Morse to turn it back into words.
+              </p>
+            )
+          )}
           {value && (
             <Button
               variant="ghost"
-              className="-mr-5 -mt-1.5 min-h-11"
+              className="-mr-5 -mt-1.5 ml-auto min-h-11"
               onClick={() => {
                 change('');
                 field.current?.focus();
@@ -180,6 +222,7 @@ export const Converter = () => {
             </Button>
           )}
         </div>
+        {help && <p className="text-base leading-snug text-muted">{help}</p>}
       </section>
 
       <section
