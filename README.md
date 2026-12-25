@@ -15,6 +15,10 @@ epilepsy. Progress is kept in your browser and goes nowhere else.
 
 https://shanerich5.github.io/morse-in-code/
 
+It installs to a phone's home screen and works offline. On Android and desktop
+Chrome, use **Install the app** in the sound settings. On iPhone, use Share, then
+Add to Home Screen.
+
 ## Sending between phones
 
 **Signal** sends a message from one phone to another with nothing in between: no
@@ -67,4 +71,5 @@ buzzing phones, in `src/lib/__tests__/simulate.ts`.
 ## Hosting
 
 Built with Next.js and exported as static files, since GitHub Pages has no
-server. Pushing to `main` builds and deploys it.
+server. After the export, `scripts/build-service-worker.mjs` adds the offline
+copy. Pushing to `main` builds and deploys it.
