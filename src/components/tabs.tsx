@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeftRight, BookOpen, Ear } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Ear, RadioTower } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const TABS = [
   { href: '/', label: 'Convert', icon: ArrowLeftRight },
   { href: '/learn', label: 'Learn', icon: BookOpen },
   { href: '/practice', label: 'Practice', icon: Ear },
+  { href: '/signal', label: 'Signal', icon: RadioTower },
 ];
 
 /** In the header on wide screens, along the bottom on phones. */

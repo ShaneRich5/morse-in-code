@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import Link from 'next/link';
 import { MorseText } from '@/components/morse-text';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { usePlayer } from '@/hooks/use-player';
 import { useTypingDemo } from '@/hooks/use-typing-demo';
+import { wakeAudio } from '@/lib/audio';
 import {
   looksLikeMorse,
   morseToText,
@@ -12,6 +14,7 @@ import {
   textToMorse,
   toSendable,
 } from '@/lib/morse';
+import { getSentence, keepSentence } from '@/lib/sentence';
 import { cn, isTypingIn } from '@/lib/utils';
 
 const EXAMPLES = [
@@ -40,7 +43,7 @@ const leftOut = (text: string) => [
 
 /** Type words and get Morse, or paste Morse and get words. */
 export const Converter = () => {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(getSentence);
   const [focused, setFocused] = useState(false);
   const [notice, setNotice] = useState('');
   const { say, stop, playing, sounding } = usePlayer();
@@ -68,6 +71,7 @@ export const Converter = () => {
   /** Acting on an example makes it yours, so it stays put. */
   const current = () => {
     if (value) return words;
+    keepSentence(phrase);
     setValue(phrase);
     return phrase;
   };
@@ -94,6 +98,7 @@ export const Converter = () => {
   const change = (next: string) => {
     stop();
     setNotice('');
+    keepSentence(next);
     setValue(next);
   };
 
@@ -210,6 +215,19 @@ export const Converter = () => {
             {notice}
           </p>
         </div>
+        <Link
+          href="/signal/send"
+          onClick={() => {
+            wakeAudio();
+            keepSentence(current());
+          }}
+          className={cn(
+            buttonVariants({ variant: 'ghost' }),
+            '-ml-5 mt-2 self-start',
+          )}
+        >
+          Send it to another phone
+        </Link>
       </section>
     </div>
   );
