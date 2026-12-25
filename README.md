@@ -3,6 +3,16 @@
 Type a sentence and watch it turn into Morse code, then play it. Paste Morse to
 turn it back into words.
 
+When you want to read it without help:
+
+- **Learn** has 20 short lessons, two characters at a time. Hear a letter, see
+  it, send it, then spell words with the letters you know.
+- **Practice** drills letters or words four ways: listen, read, watch a lamp, or
+  key them yourself and get feedback on your rhythm.
+
+The lamp stays below three flashes a second, the safety limit for photosensitive
+epilepsy. Progress is kept in your browser and goes nowhere else.
+
 https://shanerich5.github.io/morse-in-code/
 
 ## Working on it

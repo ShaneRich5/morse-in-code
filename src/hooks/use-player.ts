@@ -46,11 +46,23 @@ export const usePlayer = () => {
   /** Plays text the way the settings say to. */
   const say = useCallback(
     (text: string) => {
-      const { wpm, pitch } = settings.get();
-      return play(timelineFor(text, { wpm }), { pitch });
+      const { wpm, pitch, buzz } = settings.get();
+      return play(timelineFor(text, { wpm }), { pitch, buzz });
     },
     [play],
   );
 
-  return { play, say, stop, playing, sounding };
+  /** The same, with time to think between letters. */
+  const teach = useCallback(
+    (text: string) => {
+      const { wpm, lessonWpm, pitch, buzz } = settings.get();
+      return play(timelineFor(text, { wpm, effectiveWpm: lessonWpm }), {
+        pitch,
+        buzz,
+      });
+    },
+    [play],
+  );
+
+  return { play, say, teach, stop, playing, sounding };
 };
