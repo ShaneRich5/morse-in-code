@@ -1,4 +1,4 @@
-export const MAP_OF_LETTER_TO_MORSE_CODE: { [letter: string]: string} = {
+export const MAP_OF_LETTER_TO_MORSE_CODE: { [letter: string]: string } = {
   a: '.-',
   b: '-...',
   c: '-.-.',
@@ -25,4 +25,29 @@ export const MAP_OF_LETTER_TO_MORSE_CODE: { [letter: string]: string} = {
   x: '-..-',
   y: '-.--',
   z: '--..',
-}
+  '0': '-----',
+  '1': '.----',
+  '2': '..---',
+  '3': '...--',
+  '4': '....-',
+  '5': '.....',
+  '6': '-....',
+  '7': '--...',
+  '8': '---..',
+  '9': '----.',
+  '.': '.-.-.-',
+  ',': '--..--',
+  '?': '..--..',
+  "'": '.----.',
+  '!': '-.-.--',
+  '/': '-..-.',
+  ':': '---...',
+  '-': '-....-',
+  '"': '.-..-.',
+  '=': '-...-',
+  '@': '.--.-.',
+};
+
+/** Procedure signals: letters run together with no gap between them. */
+export const START_SIGNAL = '-.-.-'; // KA, "starting"
+export const END_SIGNAL = '.-.-.'; // AR, "end of message"

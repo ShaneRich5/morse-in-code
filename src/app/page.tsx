@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useState } from 'react';
-import { convertTextToMorseCode } from '@/lib/utils';
+import { textToMorse } from '@/lib/morse';
 import {
   Card,
   CardContent,
@@ -15,7 +15,7 @@ import {
 
 const Home = () => {
   const [message, setMessage] = useState('');
-  const morseCode = convertTextToMorseCode(message);
+  const morseCode = textToMorse(message);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 my-4">
