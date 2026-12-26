@@ -1,10 +1,10 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { Marks } from '@/components/marks';
 import { useLetterMotion, useLetters } from '@/hooks/use-letter-motion';
 import type { Sounding } from '@/hooks/use-player';
-import { patternFor, textToMorse, toSendable } from '@/lib/morse';
+import { patternFor, textToMorse, toSendable, widestWord } from '@/lib/morse';
 import type { Letter } from '@/lib/letters';
 import { cn } from '@/lib/utils';
 
@@ -20,12 +20,16 @@ interface MorseTextProps {
 
 const sizeFor = (length: number) =>
   length <= 12
-    ? '[--dot:9px] md:[--dot:12px]'
+    ? '[--most:9px] md:[--most:12px]'
     : length <= 45
-      ? '[--dot:6px] md:[--dot:10px]'
+      ? '[--most:6px] md:[--most:10px]'
       : length <= 110
-        ? '[--dot:5px] md:[--dot:7px]'
-        : '[--dot:4px] md:[--dot:5px]';
+        ? '[--most:5px] md:[--most:7px]'
+        : '[--most:4px] md:[--most:5px]';
+
+/** Smaller again if that's what it takes to keep the longest word on one line. */
+const FIT =
+  '[--dot:clamp(3px,calc((100vw-2.25rem)/var(--widest)),var(--most))] md:[--dot:clamp(3px,calc((50vw-5.5rem)/var(--widest)),var(--most))]';
 
 /** A sentence in dots and dashes, each letter named underneath its code. */
 export const MorseText = ({ text, shown, sounding }: MorseTextProps) => {
@@ -33,7 +37,8 @@ export const MorseText = ({ text, shown, sounding }: MorseTextProps) => {
   const { letters, leaving } = useLetters(toSendable(text));
   const visible = shown ?? letters.length;
   const size = sizeFor(letters.length);
-  useLetterMotion(container, [letters, leaving, visible, size]);
+  const widest = Math.max(1, widestWord(text));
+  useLetterMotion(container, [letters, leaving, visible, size, widest]);
 
   // Letters keep their place in the whole sentence, to match what's playing.
   const words: { letter: Letter; index: number }[][] = [[]];
@@ -51,7 +56,9 @@ export const MorseText = ({ text, shown, sounding }: MorseTextProps) => {
         className={cn(
           'relative flex flex-wrap gap-x-[calc(var(--dot)*6)] gap-y-[max(0.75rem,calc(var(--dot)*2.5))]',
           size,
+          FIT,
         )}
+        style={{ '--widest': widest } as CSSProperties}
       >
         {words
           .filter((word) => word.length > 0)

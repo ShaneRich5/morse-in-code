@@ -35,7 +35,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
     <body>
       <div className="flex min-h-dvh flex-col">
         <Header />
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main className="flex flex-1 flex-col overflow-x-clip">{children}</main>
         <Tabs className="field-blue sticky bottom-0 z-10 flex pb-[env(safe-area-inset-bottom)] md:hidden" />
       </div>
       <Offline />

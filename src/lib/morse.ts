@@ -72,6 +72,25 @@ export const morseToText = (morse: string): string =>
 export const looksLikeMorse = (text: string): boolean =>
   /[.\-•·…_–—−]/.test(text) && /^[\s.\-•·∙…*_–—−/|]+$/.test(text);
 
+/** Width of a pattern in dots: a dash is three, and the gaps are one each. */
+const widthOf = (pattern: string): number =>
+  pattern.length - 1 + pattern.replace(/-/g, '...').length;
+
+/** Width of the longest word when drawn, in dots, so that it can be kept whole. */
+export const widestWord = (text: string): number =>
+  Math.max(
+    0,
+    ...toSendable(text)
+      .split(' ')
+      .map((word) =>
+        word
+          .split('')
+          // The letter's name goes underneath, and is wider than a single dot.
+          .map((char) => Math.max(2, widthOf(patternFor(char) ?? '')))
+          .reduce((sum, width) => sum + width + 3, -3),
+      ),
+  );
+
 /** "di-dah-dit", the way operators say a pattern out loud. */
 export const spoken = (pattern: string): string =>
   pattern

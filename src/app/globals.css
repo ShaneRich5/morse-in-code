@@ -148,3 +148,15 @@
     opacity: 0;
   }
 }
+
+/* While someone types on a phone, the keyboard covers half the screen. Tuck the
+   header away so that the Morse has room above it. */
+@media (max-width: 767px) {
+  header {
+    transition: margin-top 250ms cubic-bezier(0.3, 0.55, 0.25, 1);
+  }
+
+  body:has(.typing-field textarea:focus) header {
+    margin-top: -6.5rem;
+  }
+}

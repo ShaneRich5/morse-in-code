@@ -40,7 +40,7 @@ export const Learn = () => {
             ? 'Keep them fresh in Practice, or go back over any lesson below.'
             : started
               ? `You can read ${finished.length * 2} of ${LESSONS.length * 2} characters so far.`
-              : `Tap each letter to hear it. They’re the first two of ${LESSONS.length * 2}.`}
+              : 'Tap a letter to hear it.'}
         </p>
       </div>
 
