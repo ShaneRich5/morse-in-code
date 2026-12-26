@@ -26,7 +26,7 @@ export const Tabs = ({ className }: { className?: string }) => {
             href={href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              'flex flex-1 flex-col items-center gap-0.5 px-2 py-2 text-[15px] font-bold focus-visible:-outline-offset-4 md:flex-none md:flex-row md:gap-2 md:px-4 md:text-base',
+              'flex flex-1 flex-col items-center gap-0.5 px-2 py-2 text-[15px] font-bold focus-visible:-outline-offset-4 md:flex-none md:flex-row md:gap-2 md:px-3 md:text-base lg:px-4',
               current
                 ? 'bg-primary text-primary-foreground'
                 : 'hover:bg-foreground/15',
