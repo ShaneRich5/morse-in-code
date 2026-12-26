@@ -18,23 +18,24 @@ const files = (await readdir(OUT, { recursive: true, withFileTypes: true }))
   .filter((file) => !SKIP.test(file))
   .sort();
 
-const hash = createHash('sha256');
+const template = await readFile('scripts/service-worker.js', 'utf8');
+const version = createHash('sha256').update(template);
+const hashes = {};
 let size = 0;
 for (const file of files) {
   const contents = await readFile(path.join(OUT, file));
-  hash.update(file).update(contents);
+  const sha = createHash('sha256').update(contents).digest('base64');
+  // Pages are asked for by folder: learn/ rather than learn/index.html.
+  hashes[file.replace(/(^|\/)index\.html$/, '$1')] = sha;
+  version.update(file).update(sha);
   size += contents.length;
 }
 
-// Pages are asked for by folder: learn/ rather than learn/index.html.
-const addresses = files.map((file) => file.replace(/(^|\/)index\.html$/, '$1'));
-
-const template = await readFile('scripts/service-worker.js', 'utf8');
 await writeFile(
   path.join(OUT, 'sw.js'),
   template
-    .replace('{{version}}', hash.digest('hex').slice(0, 12))
-    .replace("['{{files}}']", JSON.stringify(addresses)),
+    .replace('{{version}}', version.digest('hex').slice(0, 12))
+    .replace("{ '{{files}}': '' }", JSON.stringify(hashes)),
 );
 
 console.log(

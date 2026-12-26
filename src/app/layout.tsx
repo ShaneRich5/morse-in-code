@@ -4,6 +4,7 @@ import '@fontsource-variable/atkinson-hyperlegible-next';
 import { Header } from '@/components/header';
 import { Offline } from '@/components/offline';
 import { Tabs } from '@/components/tabs';
+import { RECOVER } from '@/lib/recover';
 import './globals.css';
 
 const description =
@@ -26,7 +27,11 @@ export const viewport: Viewport = {
 };
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
-  <html lang="en">
+  // The script below can mark the page as stuck before React takes over.
+  <html lang="en" suppressHydrationWarning>
+    <head>
+      <script dangerouslySetInnerHTML={{ __html: RECOVER }} />
+    </head>
     <body>
       <div className="flex min-h-dvh flex-col">
         <Header />

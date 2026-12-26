@@ -122,3 +122,29 @@
     @apply mx-auto w-full max-w-5xl px-4 sm:px-6;
   }
 }
+
+/* The example under the typing field makes way for real text. In CSS, because
+   people can type before the app has started. */
+.typing-field:has(textarea:not(:placeholder-shown)) > [aria-hidden] {
+  visibility: hidden;
+}
+
+/* Only on slow connections: most visits are up and running before this shows. */
+.still-loading {
+  animation: arrive 1ms 2.5s both !important;
+}
+
+.when-stuck,
+[data-stuck] .when-slow {
+  display: none;
+}
+
+[data-stuck] .when-stuck {
+  display: inline;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useInBrowser } from '@/hooks/use-browser';
 import { textToMorse } from '@/lib/morse';
 import { tape } from '@/lib/tape';
 
@@ -10,6 +11,7 @@ const HEIGHT = 40;
 /** Everything the app sends or hears gets printed here as it happens. */
 export const Tape = () => {
   const ref = useRef<HTMLCanvasElement>(null);
+  const started = useInBrowser();
 
   useEffect(() => {
     const canvas = ref.current;
@@ -64,10 +66,17 @@ export const Tape = () => {
   }, []);
 
   return (
-    <canvas
-      ref={ref}
-      aria-hidden="true"
-      className="box-content block h-10 w-full border-b-4 border-flag-blue bg-flag-yellow"
-    />
+    <div className="field-yellow relative border-b-4 border-flag-blue">
+      <canvas ref={ref} aria-hidden="true" className="block h-10 w-full" />
+      {/* Blank until the app starts, so it's the place to say it hasn't. */}
+      {!started && (
+        <p className="still-loading absolute inset-0 flex items-center px-4 text-base font-bold sm:px-6 md:px-10">
+          <span className="when-slow">Still loading…</span>
+          <span className="when-stuck">
+            This didn’t finish loading. Please reload.
+          </span>
+        </p>
+      )}
+    </div>
   );
 };

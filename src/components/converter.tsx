@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Undo2 } from 'lucide-react';
 import { MorseText } from '@/components/morse-text';
@@ -15,7 +15,7 @@ import {
   textToMorse,
   toSendable,
 } from '@/lib/morse';
-import { getSentence, keepSentence } from '@/lib/sentence';
+import { getSentence, keepSentence, takeRescued } from '@/lib/sentence';
 import { cn, isTypingIn } from '@/lib/utils';
 
 const EXAMPLES = [
@@ -115,6 +115,14 @@ export const Converter = () => {
     else if (!value) setSpare(phrase);
   };
 
+  // On a slow connection people start typing before the app is listening.
+  const catchUp = useEffectEvent(() => {
+    const early = field.current?.value || takeRescued();
+    if (early && early !== value) change(early);
+    if (document.activeElement === field.current) setFocused(true);
+  });
+  useEffect(() => catchUp(), []);
+
   /** Swaps rather than replaces, so nothing you typed is lost. */
   const takeOffer = () => {
     change(offer);
@@ -149,7 +157,7 @@ export const Converter = () => {
         <div
           className={cn(
             textSize,
-            'mt-3 grid cursor-text border-b-4 border-foreground pb-3 font-bold leading-[1.2] tracking-[-0.01em] md:mt-6 md:flex-1 md:content-start',
+            'typing-field mt-3 grid cursor-text border-b-4 border-foreground pb-3 font-bold leading-[1.2] tracking-[-0.01em] md:mt-6 md:flex-1 md:content-start',
           )}
           onClick={() => field.current?.focus()}
         >
@@ -179,6 +187,8 @@ export const Converter = () => {
             className="col-start-1 row-start-1 block h-full w-full resize-none overflow-hidden bg-transparent leading-[inherit] tracking-[inherit] caret-foreground focus-visible:outline-none"
             rows={1}
             maxLength={LONGEST}
+            // Lets the stylesheet tell whether it's empty.
+            placeholder=" "
             value={value}
             spellCheck={false}
             enterKeyHint="go"
