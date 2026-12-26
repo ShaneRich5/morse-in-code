@@ -218,23 +218,24 @@ const TypeIt = () => {
         />
       )}
 
-      <div>
+      <p aria-live="polite">
+        {outcome === 'sent'
+          ? 'Sent. If it came through garbled, move the phones closer, turn this one up or send it slower.'
+          : outcome === 'blocked'
+            ? 'The browser didn’t start the sound. Tap Send message again.'
+            : text
+              ? `Takes about ${seconds} seconds, including the start and end signals.`
+              : 'Start listening on the other phone first.'}
+      </p>
+      {/* On a phone this stays above the tabs, so it's there on arrival. */}
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 bg-background px-4 py-3 sm:-mx-6 sm:px-6 md:static md:mx-0 md:p-0">
         <Button
           type="submit"
-          className="min-h-16 w-full text-xl"
+          className="min-h-14 w-full text-xl"
           disabled={!text || (!sound && !light && !buzz)}
         >
           Send message
         </Button>
-        <p aria-live="polite" className="mt-3 min-h-14">
-          {outcome === 'sent'
-            ? 'Sent. If it came through garbled, move the phones closer, turn this one up or send it slower.'
-            : outcome === 'blocked'
-              ? 'The browser didn’t start the sound. Tap Send message again.'
-              : text
-                ? `Takes about ${seconds} seconds, including the start and end signals.`
-                : 'Start listening on the other phone first.'}
-        </p>
       </div>
     </form>
   );

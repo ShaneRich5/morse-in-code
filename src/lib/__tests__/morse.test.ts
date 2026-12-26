@@ -7,6 +7,7 @@ import {
   textToMorse,
   timelineFor,
   toSendable,
+  widestWord,
 } from '../morse';
 
 describe('translating', () => {
@@ -40,6 +41,13 @@ describe('translating', () => {
     expect(looksLikeMorse('.- / -...')).toBe(true);
     expect(looksLikeMorse('well - ok.')).toBe(false);
     expect(looksLikeMorse('  ')).toBe(false);
+  });
+
+  it('measures the widest word in dots', () => {
+    // S is 5 dots wide and O is 11, with 3 between letters.
+    expect(widestWord('SOS')).toBe(5 + 3 + 11 + 3 + 5);
+    expect(widestWord('I SOS I')).toBe(widestWord('sos'));
+    expect(widestWord('')).toBe(0);
   });
 
   it('spells patterns the way operators say them', () => {

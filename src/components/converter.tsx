@@ -49,6 +49,7 @@ export const Converter = () => {
   /** The sentence set aside: an example typed over, or your own words. */
   const [spare, setSpare] = useState('');
   const [notice, setNotice] = useState('');
+  const [copied, setCopied] = useState(false);
   const { say, stop, playing, sounding } = usePlayer();
   const field = useRef<HTMLTextAreaElement>(null);
   const title = useId();
@@ -98,7 +99,8 @@ export const Converter = () => {
     const output = reversed ? text : textToMorse(text);
     try {
       await navigator.clipboard.writeText(output);
-      setNotice('Copied');
+      setNotice('');
+      setCopied(true);
     } catch {
       setNotice(
         'Your browser blocked copying. Try again after tapping the page.',
@@ -109,6 +111,7 @@ export const Converter = () => {
   const change = (next: string) => {
     stop();
     setNotice('');
+    setCopied(false);
     keepSentence(next);
     setValue(next);
     if (!next) setSpare('');
@@ -197,6 +200,10 @@ export const Converter = () => {
               if (event.key !== 'Enter' || event.shiftKey) return;
               event.preventDefault();
               if (value && !playing) playOrStop();
+              // Put a phone's keyboard away, to watch the Morse as it plays.
+              if (matchMedia('(pointer: coarse)').matches) {
+                event.currentTarget.blur();
+              }
             }}
           />
         </div>
@@ -228,6 +235,8 @@ export const Converter = () => {
             <Button
               variant="ghost"
               className="-mr-5 -mt-1.5 ml-auto min-h-11"
+              // Keeps the field in focus, so the page doesn't shift mid-tap.
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
                 change('');
                 field.current?.focus();
@@ -242,7 +251,7 @@ export const Converter = () => {
 
       <section
         aria-label={reversed ? 'In words' : 'In Morse code'}
-        className="field-blue flex flex-col px-4 py-6 sm:px-6 md:px-10 md:pb-10 md:pt-16"
+        className="field-blue flex flex-col px-4 pt-6 sm:px-6 md:px-10 md:pb-10 md:pt-16"
       >
         <div
           className={cn(
@@ -262,9 +271,10 @@ export const Converter = () => {
             />
           )}
         </div>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        {/* On a phone this stays above the tabs, however long the Morse gets. */}
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] order-last -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-foreground/20 bg-background px-4 py-3 sm:-mx-6 sm:px-6 md:static md:order-none md:mx-0 md:mt-6 md:border-0 md:p-0">
           <Button
-            className="min-h-14 min-w-36 px-8 text-lg"
+            className="flex-1 text-lg md:min-h-14 md:min-w-36 md:flex-none md:px-8"
             disabled={!playing && !!value && !toSendable(words).trim()}
             onClick={playOrStop}
           >
@@ -272,14 +282,17 @@ export const Converter = () => {
           </Button>
           <Button
             variant="outline"
-            className="min-h-14 px-6 text-lg"
+            className="flex-1 text-lg md:min-h-14 md:flex-none md:px-6"
             disabled={!!value && !words.trim()}
             onClick={copy}
           >
-            {reversed ? 'Copy words' : 'Copy Morse'}
+            {copied ? 'Copied' : reversed ? 'Copy words' : 'Copy Morse'}
           </Button>
-          <p role="status" className="font-bold">
-            {notice}
+          <p
+            role="status"
+            className={copied ? 'sr-only' : 'font-bold empty:absolute'}
+          >
+            {copied ? 'Copied' : notice}
           </p>
         </div>
         <Link
@@ -290,7 +303,7 @@ export const Converter = () => {
           }}
           className={cn(
             buttonVariants({ variant: 'ghost' }),
-            '-ml-5 mt-2 self-start',
+            '-ml-5 mb-3 mt-4 self-start md:mb-0 md:mt-2',
           )}
         >
           Send it to another phone
