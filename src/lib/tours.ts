@@ -49,6 +49,11 @@ const TOURS: Record<string, DriveStep[]> = {
       'Learn to read it yourself',
       'Short lessons, two characters at a time. Then test yourself in Practice.',
     ),
+    step(
+      at('github'),
+      'Curious how it’s made?',
+      'All the code is on GitHub. The question mark next to it shows you around again.',
+    ),
   ],
   '/learn': [
     step(

@@ -24,6 +24,7 @@ export const Header = () => {
           <Tabs className="hidden md:flex" />
           <a
             href="https://github.com/ShaneRich5/morse-in-code"
+            data-tour="github"
             aria-label="See the code on GitHub"
             className="flex min-h-12 items-center px-1 font-bold hover:bg-foreground/15 lg:ml-3 lg:px-2"
           >
