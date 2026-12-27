@@ -58,6 +58,7 @@ export const Listen = () => {
             />
             <p>{TIPS[channel]}</p>
             <Button
+              data-tour="start-listening"
               className="min-h-16 w-full text-xl"
               disabled={status === 'opening'}
               onClick={() => start(channel)}
@@ -97,7 +98,10 @@ export const Listen = () => {
           </div>
         )}
 
-        <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 font-bold">
+        <label
+          data-tour="hide"
+          className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 font-bold"
+        >
           <input
             type="checkbox"
             className="size-6"

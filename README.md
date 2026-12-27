@@ -68,6 +68,13 @@ Everything about Morse itself is in `src/lib`, with no UI attached.
 The tests include simulated rooms (noise, echo, someone talking) and simulated
 buzzing phones, in `src/lib/__tests__/simulate.ts`.
 
+## The tour
+
+The tour for each page is in `src/lib/tours.ts`: which part of the page to point
+at, and what to say. It's shown with [driver.js](https://driverjs.com). The front
+page and Signal start theirs on a first visit, and the question mark in the
+header replays any of them.
+
 ## Hosting
 
 Built with Next.js and exported as static files, since GitHub Pages has no

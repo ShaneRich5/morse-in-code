@@ -149,7 +149,7 @@ const TypeIt = () => {
         void send();
       }}
     >
-      <label className="block">
+      <label data-tour="message" className="block">
         <span className="mb-1.5 block font-bold">Message</span>
         <Textarea
           rows={2}
@@ -169,7 +169,7 @@ const TypeIt = () => {
         />
       </label>
 
-      <fieldset>
+      <fieldset data-tour="channels">
         <legend className="mb-1.5 font-bold">Send it as</legend>
         <div className="grid grid-cols-3 gap-2">
           {channels.map(({ label, icon: Icon, on, set, off }) => (
@@ -231,6 +231,7 @@ const TypeIt = () => {
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 bg-background px-4 py-3 sm:-mx-6 sm:px-6 md:static md:mx-0 md:p-0">
         <Button
           type="submit"
+          data-tour="send-message"
           className="min-h-14 w-full text-xl"
           disabled={!text || (!sound && !light && !buzz)}
         >

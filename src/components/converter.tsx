@@ -6,6 +6,7 @@ import { Undo2 } from 'lucide-react';
 import { MorseText } from '@/components/morse-text';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { usePlayer } from '@/hooks/use-player';
+import { useTouring } from '@/hooks/use-tour';
 import { useTypingDemo } from '@/hooks/use-typing-demo';
 import { wakeAudio } from '@/lib/audio';
 import {
@@ -52,9 +53,13 @@ export const Converter = () => {
   const [copied, setCopied] = useState(false);
   const { say, stop, playing, sounding } = usePlayer();
   const field = useRef<HTMLTextAreaElement>(null);
+  const touring = useTouring();
   const title = useId();
 
-  const { phrase, typed } = useTypingDemo(EXAMPLES, !value && !focused);
+  const { phrase, typed } = useTypingDemo(
+    EXAMPLES,
+    !value && !focused && !touring,
+  );
   const showing = value || (focused ? phrase : typed);
   const reversed = looksLikeMorse(value);
   const words = reversed ? morseToText(value) : showing;
@@ -158,6 +163,7 @@ export const Converter = () => {
         {/* The field sits on top of an identical copy of its text. The copy
             sets the height, and shows the examples while the field is empty. */}
         <div
+          data-tour="field"
           className={cn(
             textSize,
             'typing-field mt-3 grid cursor-text border-b-4 border-foreground pb-3 font-bold leading-[1.2] tracking-[-0.01em] md:mt-6 md:flex-1 md:content-start',
@@ -254,6 +260,7 @@ export const Converter = () => {
         className="field-blue flex flex-col px-4 pt-6 sm:px-6 md:px-10 md:pb-10 md:pt-16"
       >
         <div
+          data-tour="morse"
           className={cn(
             'flex-1 transition-opacity duration-200',
             !value && focused && 'opacity-50',
@@ -274,6 +281,7 @@ export const Converter = () => {
         {/* On a phone this stays above the tabs, however long the Morse gets. */}
         <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] order-last -mx-4 flex flex-wrap items-center gap-3 border-t-2 border-foreground/20 bg-background px-4 py-3 sm:-mx-6 sm:px-6 md:static md:order-none md:mx-0 md:mt-6 md:border-0 md:p-0">
           <Button
+            data-tour="play"
             className="flex-1 text-lg md:min-h-14 md:min-w-36 md:flex-none md:px-8"
             disabled={!playing && !!value && !toSendable(words).trim()}
             onClick={playOrStop}

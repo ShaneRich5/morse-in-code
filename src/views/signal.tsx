@@ -17,6 +17,7 @@ export const Signal = () => (
     <div className="grid min-h-72 flex-1 grid-cols-2 md:max-h-[30rem]">
       <Link
         href="/signal/send"
+        data-tour="send"
         onClick={wakeAudio}
         className="field-yellow flex flex-col items-center justify-center gap-4 focus-visible:-outline-offset-8"
       >
@@ -25,6 +26,7 @@ export const Signal = () => (
       </Link>
       <Link
         href="/signal/listen"
+        data-tour="listen"
         className="field-blue flex flex-col items-center justify-center gap-4 focus-visible:-outline-offset-8"
       >
         <Ear aria-hidden="true" size={72} strokeWidth={1.75} />

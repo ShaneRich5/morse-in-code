@@ -44,7 +44,10 @@ export const Learn = () => {
         </p>
       </div>
 
-      <div className="grid h-[min(38vh,26rem)] min-h-60 grid-cols-2 md:h-[min(46vh,26rem)]">
+      <div
+        data-tour="letters"
+        className="grid h-[min(38vh,26rem)] min-h-60 grid-cols-2 md:h-[min(46vh,26rem)]"
+      >
         {chars.map((char, i) => (
           <LetterHalf
             key={char}
@@ -63,6 +66,7 @@ export const Learn = () => {
         <p className="max-w-[52ch] text-lg">{fact}</p>
         <Link
           href={`/learn/${index + 1}`}
+          data-tour="start-lesson"
           onClick={wakeAudio}
           className={cn(buttonVariants(), 'min-h-14 shrink-0 px-8 text-lg')}
         >
