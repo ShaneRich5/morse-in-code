@@ -1,0 +1,40 @@
+# Once a month, on the 1st, Dependabot opens pull requests for anything out of date.
+# Merging one publishes the site, so let the checks pass first.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # Small updates arrive together in one pull request.
+      minor-and-patch:
+        update-types: [minor, patch]
+      # Major updates arrive one at a time, except for packages that have to move together.
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+        update-types: [major]
+      next:
+        patterns: [next, eslint-config-next]
+        update-types: [major]
+    ignore:
+      # eslint-config-next's TypeScript rules need a version below 6.1, and lint fails on 7.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # Tailwind 4 needs a migration by hand, and tailwind-merge 3 only knows Tailwind 4.
+      - dependency-name: tailwindcss
+        update-types: ['version-update:semver-major']
+      - dependency-name: tailwind-merge
+        update-types: ['version-update:semver-major']
+      # Should match the Node version in the workflows, which is 22.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
