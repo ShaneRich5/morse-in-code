@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@fontsource-variable/atkinson-hyperlegible-next';
+import 'driver.js/dist/driver.css';
 import { Header } from '@/components/header';
 import { Offline } from '@/components/offline';
 import { Tabs } from '@/components/tabs';

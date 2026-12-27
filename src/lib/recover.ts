@@ -18,6 +18,7 @@ export const RECOVER = `(function () {
   addEventListener('error', function (event) {
     var file = event.target && (event.target.src || event.target.href);
     if (trying || !file || String(file).indexOf('/_next/') < 0) return;
+    if ('optional' in document.documentElement.dataset) return;
     trying = true;
     try {
       var last = JSON.parse(sessionStorage.getItem(TRIES)) || { count: 0, at: 0 };

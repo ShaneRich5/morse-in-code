@@ -23,6 +23,7 @@ export const Tabs = ({ className }: { className?: string }) => {
         return (
           <Link
             key={href}
+            data-tour={`tab-${label.toLowerCase()}`}
             href={href}
             aria-current={current ? 'page' : undefined}
             className={cn(

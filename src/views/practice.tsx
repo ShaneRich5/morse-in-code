@@ -41,13 +41,14 @@ export const Practice = () => {
       <h1>Practice</h1>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <Choices
+          tour="modes"
           legend="How to practice"
           hideLegend
           options={KINDS}
           value={kind}
           onChange={(value) => choices.set({ kind: value })}
         />
-        <div className="grid grid-cols-[1fr_1.2fr] gap-3">
+        <div data-tour="range" className="grid grid-cols-[1fr_1.2fr] gap-3">
           <Choices
             legend="Length"
             hideLegend

@@ -7,6 +7,8 @@ interface ChoicesProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   className?: string;
+  /** What the tour calls this, if it points to it. */
+  tour?: string;
 }
 
 /** One choice from a few, laid out as a single row of equal parts. */
@@ -17,8 +19,9 @@ export const Choices = <T extends string>({
   value,
   onChange,
   className,
+  tour,
 }: ChoicesProps<T>) => (
-  <fieldset className={className}>
+  <fieldset data-tour={tour} className={className}>
     <legend className={cn('mb-1.5 font-bold', hideLegend && 'sr-only')}>
       {legend}
     </legend>
